@@ -1,0 +1,161 @@
+{
+  "repository": "HockerAGI/nova.agi",
+  "source": "Hocker One December 1 exact-head merged-PR inventory, revalidated 2026-12-08 UTC",
+  "branches": [
+    {
+      "branch": "audit/owner-gate-resilience-20260730",
+      "sha": "ee820936536003b7edea73d3259752e2b141ec2b",
+      "pr": 7
+    },
+    {
+      "branch": "chore/oci-deployment-kit-2026-09-03",
+      "sha": "3728eae7c564bec29cc5a945eadd81afbe89f627",
+      "pr": 44
+    },
+    {
+      "branch": "chore/zod4-coordinated-main86-20260814",
+      "sha": "a201fb16dfd9847528937a9b85953168c352f702",
+      "pr": 30
+    },
+    {
+      "branch": "codex/add-production-ci-20260730",
+      "sha": "815403b0a3ff47ea52e60c739ca2f05e16543616",
+      "pr": 4
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/fastify-5.12.8",
+      "sha": "c1841fca683ce88da7297f4319d61e0c917f0c26",
+      "pr": 69
+    },
+    {
+      "branch": "design/hocker-nova-contract-v1",
+      "sha": "20f4294e501d169aff34e2d15da1851352c7418b",
+      "pr": 25
+    },
+    {
+      "branch": "docs/codex-context-20260815",
+      "sha": "5b7d97cf1a3302bcb5dacf9349db81ccc07e12e0",
+      "pr": 32
+    },
+    {
+      "branch": "docs/continuity-2026-09-04",
+      "sha": "dddbc3b2671b5301acedfb33d063bdfb601b74c5",
+      "pr": 45
+    },
+    {
+      "branch": "docs/continuity-after-deps-20260819",
+      "sha": "2a2e7dfef76a261f675549190b549274924872f6",
+      "pr": 38
+    },
+    {
+      "branch": "docs/runtime-portability-2026-09-03",
+      "sha": "f4ef7104ae187952be485556cb499cf0601069df",
+      "pr": 43
+    },
+    {
+      "branch": "feat/nova-verified-local-only-runtime-20261112",
+      "sha": "c366e91ef465b110c07c79a0129fb1ea666bedb4",
+      "pr": 64
+    },
+    {
+      "branch": "feature/mcp-owner-gate-bridge-20260731",
+      "sha": "0ed2263fa2bcc4556a8daab53959e5a07547722b",
+      "pr": 8
+    },
+    {
+      "branch": "feature/verifiable-agi-workers-20260731",
+      "sha": "2598bafdb6393bf940e7e7132e2bab65f06e268b",
+      "pr": 9
+    },
+    {
+      "branch": "fix/align-eight-repo-read-boundary-20260814",
+      "sha": "ec2a1e6cbd8c38fef74b57bbcbe44c2bf6a2ae39",
+      "pr": 28
+    },
+    {
+      "branch": "fix/codex-intent-integrity-20260801",
+      "sha": "3759305d6420037595fa89e140e2aef4d212d1db",
+      "pr": 13
+    },
+    {
+      "branch": "fix/distributed-rate-limit-20260730",
+      "sha": "3926c7388819fb3dd84c78e211772d6ca51f2415",
+      "pr": 6
+    },
+    {
+      "branch": "fix/ecosystem-repository-allowlist-20260802",
+      "sha": "d3ea88aac601af507a7a2f3508ed046dd1555bb6",
+      "pr": 15
+    },
+    {
+      "branch": "fix/full-hardening-20260730",
+      "sha": "1ad15f0b04c2b92d4602c1022352117223ffde33",
+      "pr": 5
+    },
+    {
+      "branch": "fix/owner-gate-only-actions-20260731",
+      "sha": "b879b533e39721ca616de1fbe8cfb4347f0f0186",
+      "pr": 12
+    },
+    {
+      "branch": "fix/rate-limit-rls-20260731",
+      "sha": "430c79b9e790008c210a287e3476034d23a830a5",
+      "pr": 11
+    },
+    {
+      "branch": "fix/runtime-freshness-oci-gate-20261113",
+      "sha": "209753fe24ddbf44f65dc09cadcf862553b4fc61",
+      "pr": 65
+    },
+    {
+      "branch": "fix/runtime-mcp-hardening-20260731",
+      "sha": "6b26f4bf8128a6b27a1b4da8e8e2d481bde21996",
+      "pr": 10
+    },
+    {
+      "branch": "fix/runtime-readiness-heartbeat-20260802",
+      "sha": "e81ad00f649b26363f5268a781c653eef7dbdc45",
+      "pr": 14
+    },
+    {
+      "branch": "fix/stale-agi-queue-activation-gate-20261114",
+      "sha": "abf8cb41b92838a72fb64b6d2b620cd9fe92ddde",
+      "pr": 66
+    },
+    {
+      "branch": "hardening/production-readiness-20260807",
+      "sha": "db67c4bad731ae0b0e063ff9f24c2c7b0a010521",
+      "pr": 16
+    },
+    {
+      "branch": "nova/always-on-cognitive-mesh-127m1",
+      "sha": "3b002519c43132a34a110a6295ec19acb9da5a14",
+      "pr": 3
+    },
+    {
+      "branch": "nova/policy-sync-tool-router-127d",
+      "sha": "c7167cfda03d28e8b77aaddd0e4e5add01d2b58a",
+      "pr": 1
+    },
+    {
+      "branch": "nova/provider-status-sync-127l2cA",
+      "sha": "33dda5ea4c72584bd779aceec6facd59dc1560ec",
+      "pr": 2
+    },
+    {
+      "branch": "security/nova-consolidated-runtime-20261112",
+      "sha": "0d01375df5374a0b76ee1b8848fae4ecafd64109",
+      "pr": 63
+    },
+    {
+      "branch": "test/block-openai-assistants-legacy-20260813",
+      "sha": "99bb7b02e2c0ed02c7fa438ba2eff28c3507d07e",
+      "pr": 27
+    },
+    {
+      "branch": "test/dotenv-quiet-contract-20260811",
+      "sha": "12276252a117794ab1205768a8bf6eb9e29dde99",
+      "pr": 26
+    }
+  ]
+}
