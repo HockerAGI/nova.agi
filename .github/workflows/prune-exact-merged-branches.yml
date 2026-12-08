@@ -1,0 +1,40 @@
+name: Prune exact merged branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Delete only the manifest refs after a successful dry-run"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: exact-merged-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+      - name: Verify cleanup guards
+        run: node --test tests/cleanup-merged-branches.test.mjs
+      - name: Inspect or delete exact merged refs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HOCKER_BRANCH_CLEANUP_APPLY: ${{ inputs.apply && 'true' || 'false' }}
+        run: node scripts/ops/cleanup-merged-branches.mjs
