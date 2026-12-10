@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const SHA = /^[0-9a-f]{40}$/i;
@@ -15,7 +16,13 @@ export function validateManifest(manifest, repository) {
     if (!BRANCH.test(item.branch) || item.branch === "main" ||
         item.branch.includes("..") || item.branch.includes("//") ||
         item.branch.endsWith("/") || !SHA.test(item.sha) ||
-        !Number.isInteger(item.pr) || item.pr < 1 || seen.has(item.branch)) {
+        !Number.isInteger(item.pr) || item.pr < 1 || seen.has(item.branch) ||
+        ![undefined, "closed"].includes(item.kind) ||
+        (item.kind === "closed" && (!Number.isInteger(item.decisionComment) ||
+          item.decisionComment < 1 || typeof item.reason !== "string" ||
+          item.reason.length < 20)) ||
+        (item.replacementPr !== undefined && (!Number.isInteger(item.replacementPr) ||
+          item.replacementPr < 1 || item.replacementPr === item.pr))) {
       throw Error("MANIFEST_INVALID");
     }
     seen.add(item.branch);
@@ -50,6 +57,13 @@ export async function planCleanup({ manifest, repository, token, fetcher = fetch
   if (!SHA.test(mainSha)) throw Error("MAIN_INVALID");
   const eligible = [];
   const absent = [];
+  const mergedIntoMain = async (mergeSha, branch) => {
+    if (!SHA.test(mergeSha)) throw Error("MERGE_NOT_IN_MAIN: " + branch);
+    const comparison = await request("/compare/" + mergeSha + "..." + mainSha);
+    if (!["ahead", "identical"].includes(comparison?.status) || comparison.behind_by !== 0) {
+      throw Error("MERGE_NOT_IN_MAIN: " + branch);
+    }
+  };
   for (const item of manifest.branches) {
     const ref = await request(refPath(item.branch), true);
     if (!ref) { absent.push(item.branch); continue; }
@@ -57,14 +71,34 @@ export async function planCleanup({ manifest, repository, token, fetcher = fetch
       throw Error("REF_MOVED: " + item.branch);
     }
     const pr = await request("/pulls/" + item.pr);
-    if (pr.state !== "closed" || !pr.merged_at || pr.base?.ref !== "main" ||
-        pr.head?.ref !== item.branch || pr.head?.repo?.full_name !== repository ||
-        pr.head?.sha !== item.sha || !SHA.test(pr.merge_commit_sha)) {
+    if (pr.base?.ref !== "main" || pr.head?.ref !== item.branch ||
+        pr.head?.repo?.full_name !== repository || pr.head?.sha !== item.sha) {
       throw Error("PR_NOT_EXACT_MERGED: " + item.branch);
     }
-    const comparison = await request("/compare/" + pr.merge_commit_sha + "..." + mainSha);
-    if (!["ahead", "identical"].includes(comparison?.status) || comparison.behind_by !== 0) {
-      throw Error("MERGE_NOT_IN_MAIN: " + item.branch);
+    if (item.kind === "closed") {
+      if (pr.state !== "closed" || pr.merged_at || !pr.closed_at) {
+        throw Error("PR_NOT_CLOSED: " + item.branch);
+      }
+      const decision = await request("/issues/comments/" + item.decisionComment);
+      if (decision.user?.login !== repository.split("/")[0] ||
+          decision.issue_url !== "https://api.github.com/repos/" + repository + "/issues/" + item.pr ||
+          typeof decision.body !== "string" || decision.body.length < 40) {
+        throw Error("DECISION_INVALID: " + item.branch);
+      }
+      const open = await request("/pulls?state=open&head=" +
+        encodeURIComponent(repository.split("/")[0] + ":" + item.branch));
+      if (!Array.isArray(open) || open.length !== 0) throw Error("OPEN_PR: " + item.branch);
+      if (item.replacementPr !== undefined) {
+        const replacement = await request("/pulls/" + item.replacementPr);
+        if (replacement.state !== "closed" || !replacement.merged_at ||
+            replacement.base?.ref !== "main") throw Error("REPLACEMENT_INVALID: " + item.branch);
+        await mergedIntoMain(replacement.merge_commit_sha, item.branch);
+      }
+    } else {
+      if (pr.state !== "closed" || !pr.merged_at) {
+        throw Error("PR_NOT_EXACT_MERGED: " + item.branch);
+      }
+      await mergedIntoMain(pr.merge_commit_sha, item.branch);
     }
     eligible.push(item);
   }
@@ -86,7 +120,7 @@ export function deleteWithLease({ repository, branch, sha, token, runner = spawn
 }
 
 export async function applyCleanup({ plan, repository, token, fetcher = fetch,
-  deleteRef = deleteWithLease }) {
+  deleteRef = deleteWithLease, pause = delay }) {
   const request = requestFor(repository, token, fetcher);
   const main = await request("/branches/main");
   if (main?.commit?.sha !== plan.mainSha) throw Error("MAIN_MOVED");
@@ -97,7 +131,16 @@ export async function applyCleanup({ plan, repository, token, fetcher = fetch,
       throw Error("REF_MOVED: " + item.branch);
     }
     deleteRef({ repository, branch: item.branch, sha: item.sha, token });
-    if (await request(refPath(item.branch), true)) throw Error("DELETE_UNVERIFIED: " + item.branch);
+    let absent = false;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const remaining = await request(refPath(item.branch), true);
+      if (!remaining) { absent = true; break; }
+      if (remaining.ref !== "refs/heads/" + item.branch || remaining.object?.sha !== item.sha) {
+        throw Error("REF_RECREATED: " + item.branch);
+      }
+      if (attempt < 7) await pause(1000);
+    }
+    if (!absent) throw Error("DELETE_UNVERIFIED: " + item.branch);
     deleted.push(item.branch);
   }
   return deleted;

@@ -29,6 +29,7 @@ function fixture({ refSha = sha, merged = true, comparison = "ahead" } = {}) {
     }
     if (path.endsWith("/pulls/12")) return response({
       state: "closed", merged_at: merged ? "2026-12-01T00:00:00Z" : null,
+      closed_at: "2026-12-01T00:00:00Z",
       merge_commit_sha: mergeSha,
       base: { ref: "main" }, head: { ref: entry.branch, sha, repo: { full_name: repository } },
     });
@@ -67,6 +68,73 @@ test("moved refs, unmerged PRs and divergent main fail before any delete", async
     await assert.rejects(() => planCleanup({ manifest, repository, token,
       fetcher: f.fetcher }), /REF_MOVED|PR_NOT_EXACT_MERGED|MERGE_NOT_IN_MAIN/);
   }
+});
+
+test("closed PR requires its Owner decision and no open PR for the ref", async () => {
+  const retired = { ...entry, kind: "closed", decisionComment: 123,
+    reason: "Owner closed this obsolete proposal." };
+  const f = fixture({ merged: false });
+  const fetcher = async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/issues/comments/123")) return response({
+      user: { login: "HockerAGI" },
+      issue_url: "https://api.github.com/repos/HockerAGI/test-repo/issues/12",
+      body: "Owner decision: this proposal is closed and its branch can be retired.",
+    });
+    if (path.endsWith("/issues/comments/124")) return response({}, 404);
+    if (path.endsWith("/pulls")) return response([]);
+    return f.fetcher(url, options);
+  };
+  const plan = await planCleanup({ manifest: { repository, branches: [retired] },
+    repository, token, fetcher });
+  assert.deepEqual(plan.eligible, [retired]);
+  await assert.rejects(() => planCleanup({ manifest: { repository,
+    branches: [{ ...retired, decisionComment: 124 }] }, repository, token, fetcher }),
+  /GITHUB_API_UNAVAILABLE|DECISION_INVALID/);
+});
+
+test("closed PR is blocked by an open PR or an unmerged replacement", async () => {
+  const retired = { ...entry, kind: "closed", decisionComment: 123,
+    replacementPr: 13, reason: "Superseded by a validated replacement PR." };
+  const f = fixture({ merged: false });
+  let open = true;
+  const fetcher = async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/issues/comments/123")) return response({
+      user: { login: "HockerAGI" },
+      issue_url: "https://api.github.com/repos/HockerAGI/test-repo/issues/12",
+      body: "Owner decision: this branch is superseded by another reviewed PR.",
+    });
+    if (path.endsWith("/pulls")) return response(open ? [{ number: 99 }] : []);
+    if (path.endsWith("/pulls/13")) return response({ state: "closed", merged_at: null,
+      base: { ref: "main" } });
+    return f.fetcher(url, options);
+  };
+  const args = { manifest: { repository, branches: [retired] }, repository, token, fetcher };
+  await assert.rejects(() => planCleanup(args), /OPEN_PR/);
+  open = false;
+  await assert.rejects(() => planCleanup(args), /REPLACEMENT_INVALID/);
+});
+
+test("apply retries stale post-delete reads but still fails closed", async () => {
+  const f = fixture();
+  const plan = await planCleanup({ manifest, repository, token, fetcher: f.fetcher });
+  let deleted = false;
+  let stale = 0;
+  let waits = 0;
+  const fetcher = async (url, options) => {
+    if (deleted && new URL(url).pathname.endsWith("/git/ref/heads/fix/test") && stale++ < 2) {
+      return response({ ref: "refs/heads/fix/test", object: { sha } });
+    }
+    return f.fetcher(url, options);
+  };
+  assert.deepEqual(await applyCleanup({ plan, repository, token, fetcher,
+    deleteRef() { deleted = true; f.setRef(null); },
+    pause: async () => { waits += 1; } }), [entry.branch]);
+  assert.equal(waits, 2);
+  f.setRef(sha);
+  await assert.rejects(() => applyCleanup({ plan, repository, token, fetcher: f.fetcher,
+    deleteRef() {}, pause: async () => {} }), /DELETE_UNVERIFIED/);
 });
 
 test("apply rechecks the ref and uses an exact-SHA lease", async () => {

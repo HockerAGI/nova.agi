@@ -1,6 +1,6 @@
 {
   "repository": "HockerAGI/nova.agi",
-  "source": "December 1 inventory and December 10 exact-head merged-PR reconciliation",
+  "source": "Exact merged PR heads and Owner-reviewed closed PR decisions, revalidated 2026-12-10 UTC",
   "branches": [
     {
       "branch": "audit/owner-gate-resilience-20260730",
@@ -166,6 +166,54 @@
       "branch": "ops/prune-merged-refs-20261208",
       "sha": "0b6e0704a01b540e89aca79e676b90bf159ad308",
       "pr": 77
+    },
+    {
+      "branch": "ops/prune-four-exact-merged-20261210",
+      "sha": "b8b07d86cf03b0672f2f307fb53e7ddc1be0c7cb",
+      "pr": 78
+    },
+    {
+      "branch": "chore/zod4-coordinated-migration-20260814",
+      "sha": "4ae6690aadc67b858795effc431e5b3aa9f785d9",
+      "pr": 29,
+      "kind": "closed",
+      "decisionComment": 5292172273,
+      "replacementPr": 30,
+      "reason": "Rebuilt on current main and merged in PR 30."
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/fastify-5.12.5",
+      "sha": "d32324122d6060219d6531972ecbfc8d96cc8892",
+      "pr": 54,
+      "kind": "closed",
+      "decisionComment": 6846934753,
+      "replacementPr": 63,
+      "reason": "Superseded by merged security update PR 63."
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/langfuse-node-3.39.2",
+      "sha": "f90994ac47e04d19a58487a06e2f0796914dfb70",
+      "pr": 55,
+      "kind": "closed",
+      "decisionComment": 6846956197,
+      "reason": "Optional client update explicitly closed by Owner."
+    },
+    {
+      "branch": "dependabot/github_actions/actions/setup-node-7.1.0",
+      "sha": "47087423ba15ea0a2f0aedea703de3ecf5203adc",
+      "pr": 57,
+      "kind": "closed",
+      "decisionComment": 6846955543,
+      "replacementPr": 76,
+      "reason": "Superseded by merged setup-node 7.2.0 PR 76."
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/types/node-26.6.6",
+      "sha": "61d3841897974fbdd3b04e586cc79ce2825cc4b3",
+      "pr": 68,
+      "kind": "closed",
+      "decisionComment": 6938420882,
+      "reason": "Node 26 typings rejected for Node 22 runtime."
     }
   ]
 }
