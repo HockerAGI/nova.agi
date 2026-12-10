@@ -1,4 +1,4 @@
-name: Prune exact merged branches
+name: Prune reviewed branches
 
 on:
   workflow_dispatch:
