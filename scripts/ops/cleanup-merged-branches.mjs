@@ -16,8 +16,10 @@ export function validateManifest(manifest, repository) {
     if (!BRANCH.test(item.branch) || item.branch === "main" ||
         item.branch.includes("..") || item.branch.includes("//") ||
         item.branch.endsWith("/") || !SHA.test(item.sha) ||
-        !Number.isInteger(item.pr) || item.pr < 1 || seen.has(item.branch) ||
-        ![undefined, "closed"].includes(item.kind) ||
+        seen.has(item.branch) || ![undefined, "closed", "ancestor"].includes(item.kind) ||
+        (item.kind !== "ancestor" && (!Number.isInteger(item.pr) || item.pr < 1)) ||
+        (item.kind === "ancestor" && (item.pr !== undefined ||
+          typeof item.reason !== "string" || item.reason.length < 20)) ||
         (item.kind === "closed" && (!Number.isInteger(item.decisionComment) ||
           item.decisionComment < 1 || typeof item.reason !== "string" ||
           item.reason.length < 20)) ||
@@ -64,11 +66,22 @@ export async function planCleanup({ manifest, repository, token, fetcher = fetch
       throw Error("MERGE_NOT_IN_MAIN: " + branch);
     }
   };
+  const assertNoOpenPr = async (branch) => {
+    const open = await request("/pulls?state=open&head=" +
+      encodeURIComponent(repository.split("/")[0] + ":" + branch));
+    if (!Array.isArray(open) || open.length !== 0) throw Error("OPEN_PR: " + branch);
+  };
   for (const item of manifest.branches) {
     const ref = await request(refPath(item.branch), true);
     if (!ref) { absent.push(item.branch); continue; }
     if (ref.ref !== "refs/heads/" + item.branch || ref.object?.sha !== item.sha) {
       throw Error("REF_MOVED: " + item.branch);
+    }
+    if (item.kind === "ancestor") {
+      await mergedIntoMain(item.sha, item.branch);
+      await assertNoOpenPr(item.branch);
+      eligible.push(item);
+      continue;
     }
     const pr = await request("/pulls/" + item.pr);
     if (pr.base?.ref !== "main" || pr.head?.ref !== item.branch ||
@@ -85,9 +98,7 @@ export async function planCleanup({ manifest, repository, token, fetcher = fetch
           typeof decision.body !== "string" || decision.body.length < 40) {
         throw Error("DECISION_INVALID: " + item.branch);
       }
-      const open = await request("/pulls?state=open&head=" +
-        encodeURIComponent(repository.split("/")[0] + ":" + item.branch));
-      if (!Array.isArray(open) || open.length !== 0) throw Error("OPEN_PR: " + item.branch);
+      await assertNoOpenPr(item.branch);
       if (item.replacementPr !== undefined) {
         const replacement = await request("/pulls/" + item.replacementPr);
         if (replacement.state !== "closed" || !replacement.merged_at ||
