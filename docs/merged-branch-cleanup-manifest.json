@@ -1,6 +1,6 @@
 {
   "repository": "HockerAGI/nova.agi",
-  "source": "Hocker One December 1 exact-head merged-PR inventory, revalidated 2026-12-08 UTC",
+  "source": "December 1 inventory and December 10 exact-head merged-PR reconciliation",
   "branches": [
     {
       "branch": "audit/owner-gate-resilience-20260730",
@@ -156,6 +156,16 @@
       "branch": "test/dotenv-quiet-contract-20260811",
       "sha": "12276252a117794ab1205768a8bf6eb9e29dde99",
       "pr": 26
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/tsx-4.23.15",
+      "sha": "bed53fe9590176c3dcdf326af6e5039ae9ccd133",
+      "pr": 71
+    },
+    {
+      "branch": "ops/prune-merged-refs-20261208",
+      "sha": "0b6e0704a01b540e89aca79e676b90bf159ad308",
+      "pr": 77
     }
   ]
 }
