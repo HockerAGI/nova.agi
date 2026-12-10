@@ -116,6 +116,29 @@ test("closed PR is blocked by an open PR or an unmerged replacement", async () =
   await assert.rejects(() => planCleanup(args), /REPLACEMENT_INVALID/);
 });
 
+test("ancestor refs require exact containment in main and no open PR", async () => {
+  const ancestor = { branch: entry.branch, sha, kind: "ancestor",
+    reason: "All commits in this branch are contained in main." };
+  const f = fixture();
+  let status = "ahead";
+  let open = false;
+  const fetcher = async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/compare/" + sha + "..." + mainSha)) {
+      return response({ status, behind_by: status === "ahead" ? 0 : 1 });
+    }
+    if (path.endsWith("/pulls")) return response(open ? [{ number: 99 }] : []);
+    return f.fetcher(url, options);
+  };
+  const args = { manifest: { repository, branches: [ancestor] }, repository, token, fetcher };
+  assert.deepEqual((await planCleanup(args)).eligible, [ancestor]);
+  status = "diverged";
+  await assert.rejects(() => planCleanup(args), /MERGE_NOT_IN_MAIN/);
+  status = "ahead";
+  open = true;
+  await assert.rejects(() => planCleanup(args), /OPEN_PR/);
+});
+
 test("apply retries stale post-delete reads but still fails closed", async () => {
   const f = fixture();
   const plan = await planCleanup({ manifest, repository, token, fetcher: f.fetcher });
