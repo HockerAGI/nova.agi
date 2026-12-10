@@ -1,6 +1,6 @@
 {
   "repository": "HockerAGI/nova.agi",
-  "source": "Exact merged PR heads and Owner-reviewed closed PR decisions, revalidated 2026-12-10 UTC",
+  "source": "Exact merged and reviewed PR heads plus main ancestor refs, revalidated 2026-12-10 UTC",
   "branches": [
     {
       "branch": "audit/owner-gate-resilience-20260730",
@@ -214,6 +214,17 @@
       "kind": "closed",
       "decisionComment": 6938420882,
       "reason": "Node 26 typings rejected for Node 22 runtime."
+    },
+    {
+      "branch": "ops/prune-reviewed-closed-20261210",
+      "sha": "bdc1153f4b21ee2481497a24a1d5be036b47e97c",
+      "pr": 79
+    },
+    {
+      "branch": "hardening/fastify-v5-2026-04-23_101709",
+      "sha": "ee2cf95a99816e7b55dfa47320d310eece20ceda",
+      "kind": "ancestor",
+      "reason": "This branch head is an exact ancestor of current main."
     }
   ]
 }
