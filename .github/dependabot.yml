@@ -11,6 +11,11 @@ updates:
     labels:
       - dependencies
       - security
+    ignore:
+      # Runtime majors are coordinated migrations, not standalone version bumps.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
   - package-ecosystem: github-actions
     directory: /
     schedule:
